@@ -1,0 +1,22 @@
+{
+  "issues": [
+    {
+      "id": "1",
+      "title": "Setup project repository",
+      "assignee": "harsha-maviks",
+      "status": "todo"
+    },
+    {
+      "id": "2",
+      "title": "Fix database connection bug",
+      "assignee": "harsha-maviks",
+      "status": "backlog"
+    },
+    {
+      "id": "3",
+      "title": "Implement authentication flow",
+      "assignee": "harsha-maviks",
+      "status": "ready"
+    }
+  ]
+}

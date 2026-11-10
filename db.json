@@ -1,1 +1,23 @@
-{"issues":[{"id":"1","title":"Set up GitHub repository","author":"Harsha","status":"completed"},{"id":"2","title":"Build 5-stage Kanban board UI layout","author":"Harsha","status":"in_progress"}]}
+{
+  "issues": [
+    {
+      "id": "1",
+      "title": "Setup project repository",
+      "assignee": "Harsha",
+      "status": "ready"
+    },
+    {
+      "id": "2",
+      "title": "Fix database connection bug",
+      "assignee": "Harsha",
+      "status": "in_progress"
+    },
+    {
+      "id": "3",
+      "title": "Implement authentication flow",
+      "assignee": "Unassigned",
+      "status": "backlog"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
