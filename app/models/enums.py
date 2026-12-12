@@ -1,0 +1,11 @@
+import enum
+
+
+class UserRole(str, enum.Enum):
+    ADMIN = "ADMIN"
+    PRODUCT_OWNER = "PRODUCT_OWNER"
+    SCRUM_MASTER = "SCRUM_MASTER"
+    DEVELOPER = "DEVELOPER"
+
+
+DEFAULT_USER_ROLE = UserRole.DEVELOPER
