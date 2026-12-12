@@ -1,12 +1,16 @@
 import uuid
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Enum as SQLEnum, ForeignKey, String, Text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
 from app.models.enums import DEFAULT_USER_ROLE, UserRole
+
+if TYPE_CHECKING:
+    from app.models.sprint import Sprint
 
 
 def utc_now() -> datetime:
@@ -39,6 +43,12 @@ class Project(Base):
         DateTime(timezone=True),
         default=utc_now,
         nullable=False,
+    )
+
+    sprints: Mapped[list["Sprint"]] = relationship(
+        "Sprint",
+        back_populates="project",
+        cascade="all, delete-orphan",
     )
 
 
