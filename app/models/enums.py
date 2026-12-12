@@ -9,3 +9,13 @@ class UserRole(str, enum.Enum):
 
 
 DEFAULT_USER_ROLE = UserRole.DEVELOPER
+
+
+class WorkItemType(str, enum.Enum):
+    EPIC = "EPIC"
+    STORY = "STORY"
+    TASK = "TASK"
+    BUG = "BUG"
+
+
+DEFAULT_WORK_ITEM_TYPE = WorkItemType.STORY
