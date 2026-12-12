@@ -11,6 +11,7 @@ from app.models.enums import DEFAULT_USER_ROLE, UserRole
 
 if TYPE_CHECKING:
     from app.models.sprint import Sprint
+    from app.models.workflow_state import WorkflowState
 
 
 def utc_now() -> datetime:
@@ -50,6 +51,11 @@ class Project(Base):
         back_populates="project",
         cascade="all, delete-orphan",
     )
+    workflow_states: Mapped[list["WorkflowState"]] = relationship(
+        "WorkflowState",
+        back_populates="project",
+        cascade="all, delete-orphan",
+    )
 
 
 class ProjectMember(Base):
@@ -75,3 +81,6 @@ class ProjectMember(Base):
         default=utc_now,
         nullable=False,
     )
+
+
+from app.models.sprint import Sprint  # noqa: E402,F401
