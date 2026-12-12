@@ -19,3 +19,13 @@ class WorkItemType(str, enum.Enum):
 
 
 DEFAULT_WORK_ITEM_TYPE = WorkItemType.STORY
+
+
+class WorkItemPriority(str, enum.Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    URGENT = "URGENT"
+
+
+DEFAULT_WORK_ITEM_PRIORITY = WorkItemPriority.MEDIUM

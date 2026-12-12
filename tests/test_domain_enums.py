@@ -33,3 +33,20 @@ def test_story_is_the_default_work_item_type():
     from app.models.enums import DEFAULT_WORK_ITEM_TYPE, WorkItemType
 
     assert DEFAULT_WORK_ITEM_TYPE is WorkItemType.STORY
+
+
+def test_work_item_priority_contains_all_supported_priorities():
+    from app.models.enums import WorkItemPriority
+
+    assert {priority.value for priority in WorkItemPriority} == {
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "URGENT",
+    }
+
+
+def test_medium_is_the_default_work_item_priority():
+    from app.models.enums import DEFAULT_WORK_ITEM_PRIORITY, WorkItemPriority
+
+    assert DEFAULT_WORK_ITEM_PRIORITY is WorkItemPriority.MEDIUM
