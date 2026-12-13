@@ -128,6 +128,11 @@ class WorkItem(Base):
         back_populates="parent",
         cascade="all, delete-orphan",
     )
+    comments: Mapped[list["Comment"]] = relationship(
+        "Comment",
+        back_populates="work_item",
+        cascade="all, delete-orphan",
+    )
 
     __table_args__ = (
         Index("idx_workitem_project_sprint", "project_id", "sprint_id"),
