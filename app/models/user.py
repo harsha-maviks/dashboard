@@ -71,6 +71,3 @@ class User(Base):
         foreign_keys="WorkItem.reporter_id",
         back_populates="reporter",
     )
-
-
-from app.models.work_item import WorkItem  # noqa: E402,F401
