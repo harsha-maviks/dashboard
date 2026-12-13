@@ -39,3 +39,18 @@ def test_comment_work_item_lookup_index():
     )
     assert index is not None
     assert [column.name for column in index.columns] == ["work_item_id"]
+
+
+def test_deleting_work_item_cascades_comments():
+    from app.models.interaction import Comment
+    from app.models.work_item import WorkItem
+
+    work_item_fk = next(
+        iter(Comment.__table__.columns["work_item_id"].foreign_keys)
+    )
+    assert work_item_fk.target_fullname == "work_items.id"
+    assert work_item_fk.ondelete == "CASCADE"
+    assert "comments" in WorkItem.__mapper__.relationships
+    comment_cascade = WorkItem.__mapper__.relationships["comments"].cascade
+    assert comment_cascade.delete
+    assert comment_cascade.delete_orphan
