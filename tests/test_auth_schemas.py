@@ -67,3 +67,34 @@ def test_user_login_rejects_missing_or_malformed_input(payload):
 
     with pytest.raises(ValidationError):
         UserLogin.model_validate(payload)
+
+
+def test_user_response_reads_persisted_orm_attributes():
+    from datetime import datetime, timezone
+    import uuid
+
+    from app.models.enums import UserRole
+    from app.models.user import User
+    from app.schemas.auth import UserResponse
+
+    user_id = uuid.uuid4()
+    created_at = datetime.now(timezone.utc)
+    user = User(
+        id=user_id,
+        email="user@example.com",
+        password_hash="hashed-password",
+        full_name="Example User",
+        role=UserRole.DEVELOPER,
+        is_active=True,
+        created_at=created_at,
+    )
+
+    response = UserResponse.model_validate(user)
+
+    assert response.id == user_id
+    assert response.email == "user@example.com"
+    assert response.full_name == "Example User"
+    assert response.role is UserRole.DEVELOPER
+    assert response.is_active is True
+    assert response.created_at == created_at
+    assert UserResponse.model_config["from_attributes"] is True
