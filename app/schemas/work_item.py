@@ -74,3 +74,10 @@ class AttachmentResponse(BaseModel):
     file_size_bytes: int
     mime_type: str
     uploaded_at: datetime
+
+
+class WorkItemDetailResponse(WorkItemResponse):
+    assignee: UserResponse | None = None
+    reporter: UserResponse
+    comments: list[CommentResponse] = Field(default_factory=list)
+    attachments: list[AttachmentResponse] = Field(default_factory=list)

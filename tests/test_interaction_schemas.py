@@ -62,3 +62,41 @@ def test_attachment_response_serializes_metadata():
     assert response.file_size_bytes == 2048
     assert response.mime_type == "application/pdf"
     assert response.uploaded_at == uploaded_at
+
+
+def test_work_item_detail_defaults_interactions_to_empty_lists():
+    from app.schemas.work_item import WorkItemDetailResponse
+
+    now = datetime.now(timezone.utc)
+    assignee_id = uuid.uuid4()
+    reporter_id = uuid.uuid4()
+    detail = WorkItemDetailResponse(
+        id=uuid.uuid4(),
+        project_id=uuid.uuid4(),
+        ticket_key="DB-101",
+        title="Dashboard work",
+        item_type="TASK",
+        priority="HIGH",
+        story_points=5,
+        status_id=uuid.uuid4(),
+        assignee_id=assignee_id,
+        reporter_id=reporter_id,
+        sprint_id=None,
+        parent_id=None,
+        created_at=now,
+        updated_at=now,
+        assignee=None,
+        reporter={
+            "id": reporter_id,
+            "email": "reporter@example.com",
+            "full_name": "Reporter",
+            "role": "DEVELOPER",
+            "is_active": True,
+            "created_at": now,
+        },
+    )
+
+    assert detail.assignee is None
+    assert detail.reporter.full_name == "Reporter"
+    assert detail.comments == []
+    assert detail.attachments == []
