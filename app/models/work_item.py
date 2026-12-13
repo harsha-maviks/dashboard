@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, Enum as SQLEnum, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
 from app.models.enums import (
@@ -12,6 +12,10 @@ from app.models.enums import (
     WorkItemPriority,
     WorkItemType,
 )
+from app.models.project import Project
+from app.models.sprint import Sprint
+from app.models.user import User
+from app.models.workflow_state import WorkflowState
 
 
 def utc_now() -> datetime:
@@ -90,6 +94,39 @@ class WorkItem(Base):
         default=utc_now,
         onupdate=utc_now,
         nullable=False,
+    )
+
+    project: Mapped["Project"] = relationship(
+        "Project",
+        back_populates="work_items",
+    )
+    sprint: Mapped["Sprint | None"] = relationship(
+        "Sprint",
+        back_populates="work_items",
+    )
+    status_state: Mapped["WorkflowState"] = relationship(
+        "WorkflowState",
+        back_populates="work_items",
+    )
+    assignee: Mapped["User | None"] = relationship(
+        "User",
+        foreign_keys=[assignee_id],
+        back_populates="assigned_work_items",
+    )
+    reporter: Mapped["User"] = relationship(
+        "User",
+        foreign_keys=[reporter_id],
+        back_populates="reported_work_items",
+    )
+    parent: Mapped["WorkItem | None"] = relationship(
+        "WorkItem",
+        remote_side=[id],
+        back_populates="children",
+    )
+    children: Mapped[list["WorkItem"]] = relationship(
+        "WorkItem",
+        back_populates="parent",
+        cascade="all, delete-orphan",
     )
 
     __table_args__ = (

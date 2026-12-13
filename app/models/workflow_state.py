@@ -1,4 +1,5 @@
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Enum as SQLEnum, ForeignKey, Integer, String
 from sqlalchemy.dialects.postgresql import UUID
@@ -7,6 +8,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from app.db.session import Base
 from app.models.enums import DEFAULT_STATE_CATEGORY, StateCategory
 from app.models.project import Project
+
+if TYPE_CHECKING:
+    from app.models.work_item import WorkItem
 
 
 class WorkflowState(Base):
@@ -38,6 +42,10 @@ class WorkflowState(Base):
     project: Mapped["Project"] = relationship(
         "Project",
         back_populates="workflow_states",
+    )
+    work_items: Mapped[list["WorkItem"]] = relationship(
+        "WorkItem",
+        back_populates="status_state",
     )
 
     @validates("category")

@@ -12,6 +12,7 @@ from app.models.enums import DEFAULT_USER_ROLE, UserRole
 if TYPE_CHECKING:
     from app.models.sprint import Sprint
     from app.models.workflow_state import WorkflowState
+    from app.models.work_item import WorkItem
 
 
 def utc_now() -> datetime:
@@ -53,6 +54,11 @@ class Project(Base):
     )
     workflow_states: Mapped[list["WorkflowState"]] = relationship(
         "WorkflowState",
+        back_populates="project",
+        cascade="all, delete-orphan",
+    )
+    work_items: Mapped[list["WorkItem"]] = relationship(
+        "WorkItem",
         back_populates="project",
         cascade="all, delete-orphan",
     )
