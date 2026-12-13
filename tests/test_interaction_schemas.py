@@ -35,3 +35,30 @@ def test_comment_response_serializes_author():
     assert response.author.id == author_id
     assert response.author.full_name == "Comment Author"
     assert response.created_at == comment.created_at
+
+
+def test_attachment_response_serializes_metadata():
+    from app.models.interaction import Attachment
+    from app.models.work_item import WorkItem
+    from app.schemas.work_item import AttachmentResponse
+
+    uploaded_at = datetime.now(timezone.utc)
+    attachment = Attachment(
+        id=uuid.uuid4(),
+        work_item_id=uuid.uuid4(),
+        uploaded_by_id=uuid.uuid4(),
+        file_name="requirements.pdf",
+        s3_url="s3://bucket/requirements.pdf",
+        file_size_bytes=2048,
+        mime_type="application/pdf",
+        uploaded_at=uploaded_at,
+    )
+
+    response = AttachmentResponse.model_validate(attachment)
+
+    assert response.id == attachment.id
+    assert response.file_name == "requirements.pdf"
+    assert response.s3_url == "s3://bucket/requirements.pdf"
+    assert response.file_size_bytes == 2048
+    assert response.mime_type == "application/pdf"
+    assert response.uploaded_at == uploaded_at
