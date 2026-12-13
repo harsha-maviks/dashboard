@@ -9,6 +9,7 @@ from app.models.enums import (
     WorkItemPriority,
     WorkItemType,
 )
+from app.schemas.auth import UserResponse
 
 
 class WorkItemCreate(BaseModel):
@@ -53,3 +54,12 @@ class WorkItemResponse(BaseModel):
     parent_id: uuid.UUID | None
     created_at: datetime
     updated_at: datetime
+
+
+class CommentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    body: str
+    author: UserResponse
+    created_at: datetime
