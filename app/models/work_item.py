@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, Enum as SQLEnum, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.db.session import Base
 from app.models.enums import (
@@ -143,6 +143,16 @@ class WorkItem(Base):
         Index("idx_workitem_project_sprint", "project_id", "sprint_id"),
         Index("idx_workitem_status_priority", "status_id", "priority"),
     )
+
+    @validates("parent_id")
+    def validate_parent_id(
+        self,
+        _key: str,
+        value: uuid.UUID | None,
+    ) -> uuid.UUID | None:
+        if value is not None and self.id is not None and value == self.id:
+            raise ValueError("A work item cannot be its own parent")
+        return value
 
 
 from app.models.interaction import Attachment, Comment  # noqa: E402,F401
