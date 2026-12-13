@@ -23,8 +23,19 @@ def test_comment_model_stores_required_fields():
     assert id_column.primary_key
     assert id_column.default.arg.__name__ == uuid.uuid4.__name__
     assert work_item_id_column.nullable is False
-    assert work_item_id_column.index
     assert author_id_column.nullable is False
     assert body_column.nullable is False
     assert created_at_column.type.timezone is True
     assert created_at_column.nullable is False
+
+
+def test_comment_work_item_lookup_index():
+    from app.models.interaction import Comment
+
+    index = next(
+        (item for item in Comment.__table__.indexes
+         if item.name == "ix_comments_work_item_id"),
+        None,
+    )
+    assert index is not None
+    assert [column.name for column in index.columns] == ["work_item_id"]

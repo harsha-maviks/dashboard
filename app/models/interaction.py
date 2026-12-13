@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Text
+from sqlalchemy import DateTime, ForeignKey, Index, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -29,7 +29,6 @@ class Comment(Base):
         UUID(as_uuid=True),
         ForeignKey("work_items.id", ondelete="CASCADE"),
         nullable=False,
-        index=True,
     )
     author_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -48,3 +47,7 @@ class Comment(Base):
         back_populates="comments",
     )
     author: Mapped["User"] = relationship("User")
+
+    __table_args__ = (
+        Index("ix_comments_work_item_id", "work_item_id"),
+    )
