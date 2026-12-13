@@ -29,3 +29,15 @@ def test_initial_migration_revision_contains_phase_one_schema():
         "ix_attachments_work_item_id",
     ):
         assert index in source
+
+
+def test_initial_migration_has_upgrade_and_downgrade():
+    revision = next(
+        Path("alembic/versions").glob("*_0001_initial_schema.py")
+    )
+    source = revision.read_text(encoding="utf-8")
+
+    assert "def upgrade() -> None:" in source
+    assert "op.create_table('projects'" in source
+    assert "def downgrade() -> None:" in source
+    assert "op.drop_table('projects')" in source
