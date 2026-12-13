@@ -32,3 +32,15 @@ def test_attachment_model_stores_required_metadata():
     assert Attachment.__table__.columns["mime_type"].nullable is False
     assert uploaded_at_column.type.timezone is True
     assert uploaded_at_column.nullable is False
+
+
+def test_attachment_work_item_lookup_index():
+    from app.models.interaction import Attachment
+
+    index = next(
+        (item for item in Attachment.__table__.indexes
+         if item.name == "ix_attachments_work_item_id"),
+        None,
+    )
+    assert index is not None
+    assert [column.name for column in index.columns] == ["work_item_id"]

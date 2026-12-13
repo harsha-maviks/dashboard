@@ -86,3 +86,7 @@ class Attachment(Base):
         back_populates="attachments",
     )
     uploader: Mapped["User"] = relationship("User")
+
+    __table_args__ = (
+        Index("ix_attachments_work_item_id", "work_item_id"),
+    )
