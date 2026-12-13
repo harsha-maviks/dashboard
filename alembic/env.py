@@ -3,7 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from app.core.config import DATABASE_URL
+from app.core.config import get_database_url
 from app.db.session import Base
 from app.models import interaction, project, sprint, user, workflow_state, work_item
 
@@ -11,13 +11,25 @@ config = context.config
 if config.config_file_name:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", DATABASE_URL)
 target_metadata = Base.metadata
+
+
+def get_migration_database_url() -> str:
+    database_url = get_database_url()
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    elif database_url.startswith("postgresql://"):
+        database_url = database_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    return database_url
+
+
+migration_database_url = get_migration_database_url()
+config.set_main_option("sqlalchemy.url", migration_database_url)
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=DATABASE_URL,
+        url=migration_database_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
