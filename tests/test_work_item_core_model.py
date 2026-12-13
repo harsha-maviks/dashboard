@@ -63,3 +63,25 @@ def test_work_item_lookup_indexes():
                for index in WorkItem.__table__.indexes}
     assert indexes["idx_workitem_project_sprint"] == ["project_id", "sprint_id"]
     assert indexes["idx_workitem_status_priority"] == ["status_id", "priority"]
+
+
+def test_work_item_hierarchy_sprint_and_assignee_relationships():
+    from app.models.work_item import WorkItem
+
+    sprint_fk = next(iter(WorkItem.__table__.columns["sprint_id"].foreign_keys))
+    parent_fk = next(iter(WorkItem.__table__.columns["parent_id"].foreign_keys))
+    assignee_fk = next(iter(WorkItem.__table__.columns["assignee_id"].foreign_keys))
+
+    assert sprint_fk.target_fullname == "sprints.id"
+    assert sprint_fk.ondelete == "SET NULL"
+    assert WorkItem.__table__.columns["sprint_id"].nullable is True
+    assert parent_fk.target_fullname == "work_items.id"
+    assert parent_fk.ondelete == "CASCADE"
+    assert assignee_fk.target_fullname == "users.id"
+    assert assignee_fk.ondelete == "SET NULL"
+
+    assert "parent" in WorkItem.__mapper__.relationships
+    assert "children" in WorkItem.__mapper__.relationships
+    assert "sprint" in WorkItem.__mapper__.relationships
+    assert "assignee" in WorkItem.__mapper__.relationships
+    assert "reporter" in WorkItem.__mapper__.relationships

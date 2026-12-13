@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Enum as SQLEnum, ForeignKey, Index, String, Text
 from sqlalchemy.dialects.postgresql import UUID
@@ -8,6 +9,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from app.db.session import Base
 from app.models.enums import DEFAULT_SPRINT_STATUS, SprintStatus
 from app.models.project import Project
+
+if TYPE_CHECKING:
+    from app.models.work_item import WorkItem
 
 
 def utc_now() -> datetime:
@@ -52,6 +56,10 @@ class Sprint(Base):
     project: Mapped["Project"] = relationship(
         "Project",
         back_populates="sprints",
+    )
+    work_items: Mapped[list["WorkItem"]] = relationship(
+        "WorkItem",
+        back_populates="sprint",
     )
 
     __table_args__ = (
