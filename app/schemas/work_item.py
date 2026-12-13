@@ -1,0 +1,23 @@
+import uuid
+
+from pydantic import BaseModel, Field
+
+from app.models.enums import (
+    DEFAULT_WORK_ITEM_PRIORITY,
+    DEFAULT_WORK_ITEM_TYPE,
+    WorkItemPriority,
+    WorkItemType,
+)
+
+
+class WorkItemCreate(BaseModel):
+    project_id: uuid.UUID
+    title: str = Field(min_length=3, max_length=255)
+    description: str | None = None
+    item_type: WorkItemType = DEFAULT_WORK_ITEM_TYPE
+    priority: WorkItemPriority = DEFAULT_WORK_ITEM_PRIORITY
+    story_points: int | None = Field(default=None, ge=0, le=100)
+    status_id: uuid.UUID
+    assignee_id: uuid.UUID | None = None
+    sprint_id: uuid.UUID | None = None
+    parent_id: uuid.UUID | None = None
