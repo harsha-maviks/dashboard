@@ -21,3 +21,15 @@ class WorkItemCreate(BaseModel):
     assignee_id: uuid.UUID | None = None
     sprint_id: uuid.UUID | None = None
     parent_id: uuid.UUID | None = None
+
+
+class WorkItemUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=3, max_length=255)
+    description: str | None = None
+    item_type: WorkItemType | None = None
+    priority: WorkItemPriority | None = None
+    story_points: int | None = Field(default=None, ge=0, le=100)
+    status_id: uuid.UUID | None = None
+    assignee_id: uuid.UUID | None = None
+    sprint_id: uuid.UUID | None = None
+    parent_id: uuid.UUID | None = None
