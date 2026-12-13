@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import SprintStatus
 
@@ -20,3 +20,16 @@ class SprintUpdate(BaseModel):
     start_date: datetime | None = None
     end_date: datetime | None = None
     status: SprintStatus | None = None
+
+
+class SprintResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    name: str
+    goal: str | None
+    start_date: datetime | None
+    end_date: datetime | None
+    status: SprintStatus
+    created_at: datetime
