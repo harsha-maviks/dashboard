@@ -44,3 +44,18 @@ def test_attachment_work_item_lookup_index():
     )
     assert index is not None
     assert [column.name for column in index.columns] == ["work_item_id"]
+
+
+def test_deleting_work_item_cascades_attachments():
+    from app.models.interaction import Attachment
+    from app.models.work_item import WorkItem
+
+    work_item_fk = next(
+        iter(Attachment.__table__.columns["work_item_id"].foreign_keys)
+    )
+    assert work_item_fk.target_fullname == "work_items.id"
+    assert work_item_fk.ondelete == "CASCADE"
+    assert "attachments" in WorkItem.__mapper__.relationships
+    attachment_cascade = WorkItem.__mapper__.relationships["attachments"].cascade
+    assert attachment_cascade.delete
+    assert attachment_cascade.delete_orphan
