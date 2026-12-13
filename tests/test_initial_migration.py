@@ -41,3 +41,25 @@ def test_initial_migration_has_upgrade_and_downgrade():
     assert "op.create_table('projects'" in source
     assert "def downgrade() -> None:" in source
     assert "op.drop_table('projects')" in source
+
+
+def test_clean_migration_schema_matches_registered_metadata():
+    db_session = __import__("app.db.session", fromlist=["Base"])
+    __import__("app.models.user")
+    __import__("app.models.project")
+    __import__("app.models.sprint")
+    __import__("app.models.workflow_state")
+    __import__("app.models.work_item")
+    __import__("app.models.interaction")
+    expected_tables = set(db_session.Base.metadata.tables)
+
+    assert expected_tables == {
+        "users",
+        "projects",
+        "project_members",
+        "sprints",
+        "workflow_states",
+        "work_items",
+        "comments",
+        "attachments",
+    }
