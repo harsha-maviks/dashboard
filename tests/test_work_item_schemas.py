@@ -81,3 +81,51 @@ def test_work_item_update_rejects_invalid_values(payload):
 
     with pytest.raises(ValidationError):
         WorkItemUpdate.model_validate(payload)
+
+
+def test_work_item_response_reads_persisted_orm_attributes():
+    from datetime import datetime, timezone
+
+    from app.models.enums import WorkItemPriority, WorkItemType
+    from app.models.work_item import WorkItem
+    from app.schemas.work_item import WorkItemResponse
+
+    item_id = uuid.uuid4()
+    project_id = uuid.uuid4()
+    status_id = uuid.uuid4()
+    reporter_id = uuid.uuid4()
+    assignee_id = uuid.uuid4()
+    sprint_id = uuid.uuid4()
+    parent_id = uuid.uuid4()
+    created_at = datetime.now(timezone.utc)
+    updated_at = datetime.now(timezone.utc)
+    item = WorkItem(
+        id=item_id,
+        project_id=project_id,
+        ticket_key="DB-101",
+        title="Dashboard work",
+        item_type=WorkItemType.TASK,
+        priority=WorkItemPriority.HIGH,
+        story_points=5,
+        status_id=status_id,
+        assignee_id=assignee_id,
+        reporter_id=reporter_id,
+        sprint_id=sprint_id,
+        parent_id=parent_id,
+        created_at=created_at,
+        updated_at=updated_at,
+    )
+
+    response = WorkItemResponse.model_validate(item)
+
+    assert response.id == item_id
+    assert response.project_id == project_id
+    assert response.ticket_key == "DB-101"
+    assert response.status_id == status_id
+    assert response.assignee_id == assignee_id
+    assert response.reporter_id == reporter_id
+    assert response.sprint_id == sprint_id
+    assert response.parent_id == parent_id
+    assert response.created_at == created_at
+    assert response.updated_at == updated_at
+    assert WorkItemResponse.model_config["from_attributes"] is True

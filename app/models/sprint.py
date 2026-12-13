@@ -77,6 +77,3 @@ class Sprint(Base):
                 "Sprint status must be one of: PLANNED, ACTIVE, COMPLETED"
             ) from exc
 
-
-from app.models.workflow_state import WorkflowState  # noqa: E402,F401
-from app.models.work_item import WorkItem  # noqa: E402,F401

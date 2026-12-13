@@ -1,6 +1,7 @@
 import uuid
+from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import (
     DEFAULT_WORK_ITEM_PRIORITY,
@@ -33,3 +34,22 @@ class WorkItemUpdate(BaseModel):
     assignee_id: uuid.UUID | None = None
     sprint_id: uuid.UUID | None = None
     parent_id: uuid.UUID | None = None
+
+
+class WorkItemResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    ticket_key: str
+    title: str
+    item_type: WorkItemType
+    priority: WorkItemPriority
+    story_points: int | None
+    status_id: uuid.UUID
+    assignee_id: uuid.UUID | None
+    reporter_id: uuid.UUID
+    sprint_id: uuid.UUID | None
+    parent_id: uuid.UUID | None
+    created_at: datetime
+    updated_at: datetime
