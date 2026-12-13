@@ -40,3 +40,30 @@ def test_user_create_rejects_out_of_bounds_values(full_name, password):
             password=password,
             full_name=full_name,
         )
+
+
+def test_user_login_accepts_valid_input():
+    from app.schemas.auth import UserLogin
+
+    login = UserLogin(email="user@example.com", password="password")
+
+    assert login.email == "user@example.com"
+    assert login.password == "password"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"email": "user@example.com"},
+        {"password": "password"},
+        {"email": "not-an-email", "password": "password"},
+        {"email": "user@example.com", "password": ""},
+        {"email": "user@example.com", "password": "x" * 65},
+    ],
+)
+def test_user_login_rejects_missing_or_malformed_input(payload):
+    from app.schemas.auth import UserLogin
+
+    with pytest.raises(ValidationError):
+        UserLogin.model_validate(payload)
