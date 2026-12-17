@@ -119,3 +119,21 @@ class WorkItemService:
         db.commit()
         db.refresh(item)
         return item
+
+    def assign_user(
+        self,
+        db: Session,
+        item_id: UUID,
+        assignee_id: UUID | None,
+        current_user_id: UUID,
+    ) -> WorkItem:
+        item = db.execute(
+            select(WorkItem).where(WorkItem.id == item_id)
+        ).scalar_one_or_none()
+        if not item:
+            raise WorkItemNotFoundException(str(item_id))
+
+        item.assignee_id = assignee_id
+        db.commit()
+        db.refresh(item)
+        return item
