@@ -133,6 +133,11 @@ class WorkItem(Base):
         back_populates="work_item",
         cascade="all, delete-orphan",
     )
+    attachments: Mapped[list["Attachment"]] = relationship(
+        "Attachment",
+        back_populates="work_item",
+        cascade="all, delete-orphan",
+    )
 
     __table_args__ = (
         Index("idx_workitem_project_sprint", "project_id", "sprint_id"),
