@@ -1,12 +1,16 @@
 import uuid
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, Enum as SQLEnum, String
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
 from app.models.enums import DEFAULT_USER_ROLE, UserRole
+
+if TYPE_CHECKING:
+    from app.models.work_item import WorkItem
 
 
 def utc_now() -> datetime:
@@ -55,4 +59,15 @@ class User(Base):
         default=utc_now,
         onupdate=utc_now,
         nullable=False,
+    )
+
+    assigned_work_items: Mapped[list["WorkItem"]] = relationship(
+        "WorkItem",
+        foreign_keys="WorkItem.assignee_id",
+        back_populates="assignee",
+    )
+    reported_work_items: Mapped[list["WorkItem"]] = relationship(
+        "WorkItem",
+        foreign_keys="WorkItem.reporter_id",
+        back_populates="reporter",
     )
