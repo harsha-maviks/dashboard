@@ -55,6 +55,43 @@ async def project_board_websocket(
 
     try:
         while True:
-            await websocket.receive_text()
+            data_text = await websocket.receive_text()
+            try:
+                data = json.loads(data_text)
+            except json.JSONDecodeError:
+                await websocket.send_json(
+                    {
+                        "event": "ERROR_EVENT",
+                        "payload": {"message": "Invalid JSON payload format."},
+                    }
+                )
+                continue
+
+            if not isinstance(data, dict):
+                await websocket.send_json(
+                    {
+                        "event": "ERROR_EVENT",
+                        "payload": {"message": "Invalid JSON payload format."},
+                    }
+                )
+                continue
+
+            if data.get("event") == "PING":
+                await websocket.send_json({"event": "PONG"})
+                continue
+
+            await ws_manager.broadcast_to_room(
+                project_id=project_id,
+                message=data,
+                sender_socket=websocket,
+            )
     except WebSocketDisconnect:
         await ws_manager.disconnect(project_id, websocket)
+        await ws_manager.broadcast_to_room(
+            project_id=project_id,
+            message={
+                "event": "USER_LEFT_BOARD",
+                "project_id": str(project_id),
+                "payload": user_data,
+            },
+        )
