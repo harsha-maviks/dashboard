@@ -22,8 +22,9 @@ class MockWebSocket {
     this.sent.push(data);
   }
 
-  close() {
+  close(code = 1000) {
     this.readyState = 3;
+    this.onclose?.({ code });
   }
 
   message(data) {
@@ -114,5 +115,96 @@ describe("useWebSocket", () => {
     expect(console.warn).toHaveBeenCalledWith(
       "WebSocket unavailable; message was not sent.",
     );
+  });
+
+  it("reconnects unexpected closures with bounded exponential backoff", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() =>
+      useWebSocket("project-1", "token-1"),
+    );
+    const first = MockWebSocket.instances[0];
+    act(() => first.open());
+
+    act(() => first.onclose?.({ code: 1006 }));
+    expect(result.current.status).toBe("RECONNECTING");
+
+    act(() => vi.advanceTimersByTime(999));
+    expect(MockWebSocket.instances).toHaveLength(1);
+    act(() => vi.advanceTimersByTime(1));
+    expect(MockWebSocket.instances).toHaveLength(2);
+
+    act(() => MockWebSocket.instances[1].onclose?.({ code: 1006 }));
+    act(() => vi.advanceTimersByTime(1999));
+    expect(MockWebSocket.instances).toHaveLength(2);
+    act(() => vi.advanceTimersByTime(1));
+    expect(MockWebSocket.instances).toHaveLength(3);
+    vi.useRealTimers();
+  });
+
+  it("stops reconnecting at the configured retry limit", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() =>
+      useWebSocket("project-1", "token-1", undefined, {
+        maxReconnectAttempts: 2,
+      }),
+    );
+
+    act(() => MockWebSocket.instances[0].onclose?.({ code: 1006 }));
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => MockWebSocket.instances[1].onclose?.({ code: 1006 }));
+    act(() => vi.advanceTimersByTime(2000));
+    act(() => MockWebSocket.instances[2].onclose?.({ code: 1006 }));
+
+    expect(result.current.status).toBe("CLOSED");
+    vi.useRealTimers();
+  });
+
+  it("resets reconnect attempts after a successful open", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() =>
+      useWebSocket("project-1", "token-1", undefined, {
+        maxReconnectAttempts: 2,
+      }),
+    );
+
+    act(() => MockWebSocket.instances[0].onclose?.({ code: 1006 }));
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => MockWebSocket.instances[1].open());
+    expect(result.current.status).toBe("CONNECTED");
+
+    act(() => MockWebSocket.instances[1].onclose?.({ code: 1006 }));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(MockWebSocket.instances).toHaveLength(3);
+    vi.useRealTimers();
+  });
+
+  it("sends a PING heartbeat every 30 seconds while open", () => {
+    vi.useFakeTimers();
+    renderHook(() => useWebSocket("project-1", "token-1"));
+    const socket = MockWebSocket.instances[0];
+    act(() => socket.open());
+
+    act(() => vi.advanceTimersByTime(30_000));
+
+    expect(JSON.parse(socket.sent.at(-1))).toEqual({
+      event: "PING",
+      project_id: "project-1",
+      payload: {},
+    });
+    vi.useRealTimers();
+  });
+
+  it("cleans up timers and closes the socket on unmount", () => {
+    vi.useFakeTimers();
+    const closeSpy = vi.fn();
+    MockWebSocket.prototype.close = closeSpy;
+    const { unmount } = renderHook(() => useWebSocket("project-1", "token-1"));
+    const socket = MockWebSocket.instances[0];
+    act(() => socket.open());
+
+    unmount();
+
+    expect(closeSpy).toHaveBeenCalled();
+    vi.useRealTimers();
   });
 });
