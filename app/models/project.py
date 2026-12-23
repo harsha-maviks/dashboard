@@ -90,3 +90,8 @@ class ProjectMember(Base):
 
 
 from app.models.sprint import Sprint  # noqa: E402,F401
+from app.models.workflow_state import WorkflowState  # noqa: E402,F401
+from app.models.work_item import WorkItem  # noqa: E402,F401
+
+
+from app.models.sprint import Sprint  # noqa: E402,F401
