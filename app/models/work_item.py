@@ -143,3 +143,6 @@ class WorkItem(Base):
         Index("idx_workitem_project_sprint", "project_id", "sprint_id"),
         Index("idx_workitem_status_priority", "status_id", "priority"),
     )
+
+
+from app.models.interaction import Attachment, Comment  # noqa: E402,F401
