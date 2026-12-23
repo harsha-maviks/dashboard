@@ -4,9 +4,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ScrumDomainException, SprintStateConflictException
+from app.core.exceptions import BacklogOrderConflictException
 from app.models.enums import SprintStatus
 from app.models.sprint import Sprint
-from app.models.work_item import WorkItem  # noqa: F401
+from app.models.work_item import WorkItem
 
 
 class SprintService:
@@ -54,3 +55,66 @@ class SprintService:
         db.commit()
         db.refresh(sprint)
         return sprint
+
+    def complete_sprint(
+        self,
+        db: Session,
+        sprint_id: UUID,
+        target_sprint_id: UUID | None = None,
+    ) -> Sprint:
+        sprint = db.execute(
+            select(Sprint).where(Sprint.id == sprint_id)
+        ).scalar_one_or_none()
+        if not sprint or sprint.status != SprintStatus.ACTIVE:
+            raise SprintStateConflictException(
+                str(sprint_id),
+                "Only ACTIVE sprints can be completed.",
+            )
+
+        items = db.execute(
+            select(WorkItem).where(WorkItem.sprint_id == sprint_id)
+        ).scalars().all()
+        for item in items:
+            status_state = getattr(item, "status_state", None)
+            status_name = getattr(status_state, "name", "")
+            if status_name.upper() != "DONE":
+                item.sprint_id = target_sprint_id
+
+        sprint.status = SprintStatus.COMPLETED
+        db.commit()
+        db.refresh(sprint)
+        return sprint
+
+    def reorder_backlog(
+        self,
+        db: Session,
+        project_id: UUID,
+        item_order_map: dict[UUID, int],
+    ) -> None:
+        positions = list(item_order_map.values())
+        if not item_order_map:
+            return
+        if any(position < 0 for position in positions):
+            raise BacklogOrderConflictException(
+                "Backlog positions cannot be negative."
+            )
+        if len(set(positions)) != len(positions):
+            raise BacklogOrderConflictException(
+                "Backlog positions must be unique."
+            )
+
+        for item_id in item_order_map:
+            item = db.execute(
+                select(WorkItem).where(WorkItem.id == item_id)
+            ).scalar_one_or_none()
+            if not item or item.project_id != project_id:
+                raise BacklogOrderConflictException(
+                    f"Work item '{item_id}' does not belong to project '{project_id}'."
+                )
+
+        for item_id, position in item_order_map.items():
+            item = db.execute(
+                select(WorkItem).where(WorkItem.id == item_id)
+            ).scalar_one_or_none()
+            item.position = position
+        db.commit()
