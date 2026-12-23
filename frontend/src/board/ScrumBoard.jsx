@@ -32,7 +32,13 @@ export default function ScrumBoard({
 
   return (
     <section aria-label="Scrum board">
-      <div data-testid="connection-status">{connectionStatus}</div>
+      <div
+        data-testid="connection-status"
+        role="status"
+        aria-label={`WebSocket status: ${connectionStatus}`}
+      >
+        {connectionStatus}
+      </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)" }}>
         {BOARD_COLUMNS.map((column) => (
           <section
