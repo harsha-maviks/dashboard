@@ -9,6 +9,7 @@ from app.models.enums import (
     WorkItemPriority,
     WorkItemType,
 )
+from app.schemas.auth import UserResponse
 
 
 class WorkItemCreate(BaseModel):
@@ -53,3 +54,30 @@ class WorkItemResponse(BaseModel):
     parent_id: uuid.UUID | None
     created_at: datetime
     updated_at: datetime
+
+
+class CommentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    body: str
+    author: UserResponse
+    created_at: datetime
+
+
+class AttachmentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    file_name: str
+    s3_url: str
+    file_size_bytes: int
+    mime_type: str
+    uploaded_at: datetime
+
+
+class WorkItemDetailResponse(WorkItemResponse):
+    assignee: UserResponse | None = None
+    reporter: UserResponse
+    comments: list[CommentResponse] = Field(default_factory=list)
+    attachments: list[AttachmentResponse] = Field(default_factory=list)
