@@ -14,6 +14,32 @@ from app.websocket.manager import ws_manager
 logger = logging.getLogger("scrum_system.websocket_router")
 router = APIRouter(tags=["WebSocket Real-Time Sync"])
 
+SUPPORTED_BOARD_EVENTS = {
+    "WORK_ITEM_MOVED",
+    "WORK_ITEM_UPDATED",
+    "WORK_ITEM_CREATED",
+}
+
+WORK_ITEM_MOVED_FIELDS = {
+    "work_item_id",
+    "previous_status",
+    "new_status",
+    "new_position",
+    "updated_by",
+}
+
+
+def error_event(message: str, error_code: str, original_event_id: Optional[str] = None) -> dict:
+    payload = {"message": message}
+    frame = {
+        "event": "ERROR_EVENT",
+        "payload": payload,
+    }
+    payload["error_code"] = error_code
+    if original_event_id is not None:
+        payload["original_event_id"] = original_event_id
+    return frame
+
 
 def authenticate_websocket_token(token: Optional[str]) -> Optional[dict]:
     if not token:
@@ -80,9 +106,57 @@ async def project_board_websocket(
                 await websocket.send_json({"event": "PONG"})
                 continue
 
+            event = data.get("event")
+            if event not in SUPPORTED_BOARD_EVENTS:
+                await websocket.send_json(
+                    error_event(
+                        "Unsupported realtime event.",
+                        "UNSUPPORTED_EVENT",
+                        data.get("event_id"),
+                    )
+                )
+                continue
+
+            payload = data.get("payload")
+            if not isinstance(payload, dict):
+                await websocket.send_json(
+                    error_event(
+                        "Event payload must be an object.",
+                        "INVALID_PAYLOAD",
+                        data.get("event_id"),
+                    )
+                )
+                continue
+
+            if event == "WORK_ITEM_MOVED":
+                missing = WORK_ITEM_MOVED_FIELDS - payload.keys()
+                if missing:
+                    await websocket.send_json(
+                        error_event(
+                            f"Missing required payload fields: {', '.join(sorted(missing))}.",
+                            "VALIDATION_ERROR",
+                            data.get("event_id"),
+                        )
+                    )
+                    continue
+                if payload["updated_by"] != user_data["user_id"]:
+                    await websocket.send_json(
+                        error_event(
+                            "Authenticated user is not authorized to emit this event.",
+                            "FORBIDDEN",
+                            data.get("event_id"),
+                        )
+                    )
+                    continue
+
+            relay_frame = {
+                "event": event,
+                "project_id": str(project_id),
+                "payload": payload,
+            }
             await ws_manager.broadcast_to_room(
                 project_id=project_id,
-                message=data,
+                message=relay_frame,
                 sender_socket=websocket,
             )
     except WebSocketDisconnect:
