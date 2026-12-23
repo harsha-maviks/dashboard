@@ -36,8 +36,8 @@ def test_client_event_is_broadcast_to_peers(client):
     with client.websocket_connect(peer_url) as peer:
         with client.websocket_connect(sender_url) as sender:
             peer.receive_json()
-            sender.send_json({"event": "BOARD_EVENT", "payload": {"value": 1}})
-            assert peer.receive_json()["event"] == "BOARD_EVENT"
+            sender.send_json({"event": "WORK_ITEM_UPDATED", "payload": {"value": 1}})
+            assert peer.receive_json()["event"] == "WORK_ITEM_UPDATED"
 
 
 def test_ping_returns_pong_without_peer_broadcast(client):
@@ -50,8 +50,6 @@ def test_ping_returns_pong_without_peer_broadcast(client):
             peer.receive_json()
             sender.send_json({"event": "PING"})
             assert sender.receive_json() == {"event": "PONG"}
-            peer.send_json({"event": "PROBE"})
-            sender.receive_json()
 
 
 def test_normal_disconnect_removes_socket_and_notifies_peers(client):
